@@ -374,6 +374,9 @@ def main() -> int:
                 "project/resume material flag set, but no fact-boundary or confirmation section was found"
             )
 
+    if not contains(text, [r"目标岗位", r"面试岗位", r"target role", r"target position"]):
+        warnings.append("missing target role (目标岗位) in pack metadata")
+
     if not contains(text, [r"最后更新", r"last updated"]):
         warnings.append("missing last-updated date")
 

@@ -20,6 +20,7 @@ from validate_pack import (
 
 VALID_PACK = """# 技术面试八股与口语化参考答案
 
+- **目标岗位**：Java 后端开发工程师
 - **材料类型**：混合材料（技术笔记 + 项目经历）
 - **覆盖范围**：MySQL MVCC 与订单缓存一致性
 - **最后更新**：2026-12-01
@@ -119,6 +120,25 @@ class ValidatePackTests(unittest.TestCase):
             self.assertFalse(payload["passed"])
             self.assertTrue(
                 any("lack a blockquoted spoken answer" in err for err in payload["errors"])
+            )
+
+    def test_warns_when_target_role_is_missing(self) -> None:
+        script = Path(__file__).resolve().parent / "validate_pack.py"
+        without_role = VALID_PACK.replace("- **目标岗位**：Java 后端开发工程师\n", "")
+        with tempfile.TemporaryDirectory() as tmp:
+            pack_path = Path(tmp) / "no_role.md"
+            pack_path.write_text(without_role, encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(script), str(pack_path), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
+            payload = json.loads(proc.stdout)
+            self.assertTrue(payload["passed"])
+            self.assertTrue(
+                any("missing target role" in warning for warning in payload["warnings"])
             )
 
     def test_cli_end_to_end(self) -> None:

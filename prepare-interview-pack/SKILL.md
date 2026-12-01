@@ -1,34 +1,49 @@
 ---
 name: prepare-interview-pack
-description: "Extract high-value technical interview questions (八股、底层原理、技术选型与方案取舍、项目深挖、场景与排查) from any technical knowledge material, resume/project material, or mixed/other material, and generate natural, technically accurate, ready-to-speak first-person candidate answers with optional follow-up questions. Use whenever the user wants to turn study notes, tech articles, docs, code/READMEs, resumes, or project summaries into interview Q&A and spoken rehearsal scripts without requiring a job description. Do not use for resume rewriting, cover letters, offer evaluation, job discovery, or pure non-technical HR preparation."
+description: "Extract high-value technical interview questions (八股、底层原理、技术选型与方案取舍、项目深挖、场景与排查) from any technical knowledge material, resume/project material, or mixed/other material, and generate natural, technically accurate, ready-to-speak first-person candidate answers tailored to the user's target interview role, with optional follow-up questions. If the user's input or provided material does not specify what role they are interviewing for, ask for the target role first before generating the Q&A pack. Use whenever the user wants to turn study notes, tech articles, docs, code/READMEs, resumes, or project summaries into role-tailored interview Q&A and spoken rehearsal scripts without requiring a full job description. Do not use for resume rewriting, cover letters, offer evaluation, job discovery, or pure non-technical HR preparation."
 ---
 
 # 技术面试八股提取与口语化回答生成（Prepare Interview Pack）
 
-将任意技术相关输入材料转化为**有面试考察价值的技术问题 + 候选人在真实面试中可直接开口说出的完整口语化参考答案**，并在必要时补充高频延伸追问与安全边界提示。
+将任意技术相关输入材料，结合用户的**目标面试岗位**转化为**有面试考察价值的技术问题 + 候选人在真实面试中可直接开口说出的完整口语化参考答案**，并在必要时补充高频延伸追问与安全边界提示。
 
-核心目标不是写书面知识总结、答题提纲或机械背诵稿，而是产出**自然、专业、有逻辑、有技术深度、像真正理解技术的人在回答**的口语化表达，同时守住技术准确性与事实真实性红线。
+核心目标不是写书面知识总结、答题提纲或机械背诵稿，而是产出**契合目标岗位考察重点、自然、专业、有逻辑、有技术深度、像真正理解技术的人在回答**的口语化表达，同时守住技术准确性与事实真实性红线。
 
 ## 适用边界
 
-- **适用场景**：从纯技术知识材料、个人简历与项目材料，或混合/其他技术材料中提取技术面试问题，并生成可直接开口练习的参考答案与延伸追问；也支持基于已生成的问答库开展模拟追问与口述稿打磨。
-- **不依赖特定岗位 JD**：无需岗位 JD、公司背景或非技术面试轮次信息即可直接运行。若用户额外提供方向或职级（如“Java 后端 / 前端 / AI 工程 / 校招 / 社招中高级”），仅用于校准考察重点与技术深度，不引入求职匹配或公司调研流程。
+- **适用场景**：围绕用户明确的目标面试岗位，从纯技术知识材料、个人简历与项目材料，或混合/其他技术材料中提取技术面试问题，并生成可直接开口练习的参考答案与延伸追问；也支持基于已生成的问答库开展模拟追问与口述稿打磨。
+- **先确认目标岗位，但不依赖完整 JD**：生成问答内容前必须先明确用户要面试的岗位（如 Java 后端、前端开发、AI 算法/大模型应用工程、Go 后端、测试开发、SRE 等），以便校准提问视角、考察重点、技术深度与优先级。若用户未提供目标岗位，必须先询问再作答；但无需完整岗位 JD、公司背景或非技术面试轮次信息，也不引入求职匹配或公司调研流程。
 - **不适用场景**：单独的简历改写、求职信、Offer 评估、职位搜索或纯 HR 谈薪/职业规划类非技术准备。
 
-## 第一步：接收材料与输入路由
+## 第一步：接收材料、确认目标岗位与输入路由
 
-先完整通读用户提供的全部材料（文本、笔记、文档、简历、项目说明、代码/README、复盘或对话记录等）。如用户未提供任何材料且未指定技术主题，提出一个简短澄清问题获取材料，不要凭空编造项目经历。
+先完整通读用户提供的全部材料（文本、笔记、文档、简历、项目说明、代码/README、复盘或对话记录等）与对话指令。
 
-阅读 [references/routing-and-scoring.md](references/routing-and-scoring.md)，按材料类型采取对应提取策略：
+### 1. 目标岗位确认（硬性前置条件）
+
+在开始提取题目和生成回答之前，必须检查用户的指令或提供的材料（例如简历中明确写出的“求职意向 / 目标岗位”）是否已经清晰表明**要面试的岗位**：
+
+- **如果未表明目标岗位（或仅模糊提到“准备面试”而无法确定岗位方向）**：
+  - **暂停生成问答内容**，不要自行猜测岗位或直接给出泛泛的通用问答。
+  - 先用简短、友好的 1～2 句话询问用户：**“请问你这次准备面试的具体岗位是什么？（如 Java 后端、前端开发、AI 应用/算法工程、测试开发、SRE 等；如果有细分方向或校招/社招职级也可以一并告诉我，我好按对应岗位的面试视角来出题和组织口语回答。）”**
+  - 如用户同时也未提供任何材料且未指定技术主题，可在同一条简短提问中一并请用户补充材料或主题。
+  - **等待用户回复目标岗位后**，再严格围绕该岗位的真实技术面试视角生成内容。
+- **如果已表明目标岗位（或在追问后已获用户确认）**：
+  - 立即进入材料提取与口语化回答生成流程，全程围绕该目标岗位校准：问题切入视角、`P0/P1/P2` 优先级排序、原理与工程深挖侧重点、项目经历的技术映射角度以及延伸追问深度。
+  - 若用户明确表示“不限特定岗位，按通用技术视角整理即可”，则尊重其明确指令，以“通用技术视角（用户指定）”注明并正常生成。
+
+### 2. 输入材料路由
+
+阅读 [references/routing-and-scoring.md](references/routing-and-scoring.md)，结合已确认的目标岗位，按材料类型采取对应提取策略：
 
 1. **纯技术知识材料**（笔记、八股文档、源码解析、技术博客、框架/中间件文档、错题集等）：
-   - 提取核心知识点，重构为**真正有面试考察价值和区分度**的技术问题（如核心原理、执行流程、机制对比、边界条件、性能调优、线上故障排查），避免把原文小标题机械改成“什么是 X”的浅层问答。
-   - 回答以扎实的底层逻辑和清晰脉络为核心，兼顾口语自然度与专业深度。
+   - 站在**目标岗位技术面试官**的视角提取核心知识点，重构为**真正有面试考察价值和区分度**的技术问题（如核心原理、执行流程、机制对比、边界条件、性能调优、线上故障排查），避免把原文小标题机械改成“什么是 X”的浅层问答。
+   - 回答以扎实的底层逻辑和清晰脉络为核心，兼顾口语自然度、岗位侧重点与专业深度。
 2. **简历及项目材料**（简历、项目总结、架构设计文档、代码片段/README、性能优化或故障复盘等）：
-   - **禁止单纯复述项目经历**。重点从项目技术栈、架构模块、业务瓶颈与改造动作中，向下深挖对应的**技术八股、底层原理、技术选型理由、方案取舍（Trade-off）及高并发/一致性/稳定性落地细节**。
+   - **禁止单纯复述项目经历**。重点从目标岗位最看重的能力维度出发，结合项目技术栈、架构模块、业务瓶颈与改造动作，向下深挖对应的**技术八股、底层原理、技术选型理由、方案取舍（Trade-off）及高并发/一致性/稳定性/工程落地细节**。
    - 回答必须做到**“技术原理 + 真实项目场景”有机融合**：先正面回应技术问题或方案结论，再结合材料中真实存在的项目约束、权衡逻辑与落地方式把原理讲活。
 3. **其他类型或混合材料**（如“简历 + 技术笔记”、面试录音整理、技术方案评审、Bug 排查记录、零散问答草稿等）：
-   - 灵活提取其中具有技术面试价值的知识点、工程判断与排查思路，转化为高质量技术问答。
+   - 围绕目标岗位灵活提取其中具有技术面试价值的知识点、工程判断与排查思路，转化为高质量技术问答。
    - 若同时包含技术知识点与项目经历，主动建立二者联动——用项目场景印证技术原理，用技术原理反推项目深挖题。
 
 **题量匹配材料密度**：不凑数，也不遗漏高价值考点。通常单主题精简笔记提炼 3～6 题并配深挖追问；完整技术文章或单个项目提炼 6～10 题；完整简历或体系化知识文档提炼 10～15+ 题（按主题或优先级分组）。若用户指定题量或聚焦范围，严格遵照用户要求。
