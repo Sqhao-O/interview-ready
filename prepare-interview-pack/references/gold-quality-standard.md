@@ -1,52 +1,43 @@
-# Gold Quality Standard
+# 黄金质量标准（Gold Quality Standard）
 
-Use this as the acceptance standard for a finished interview handbook.
+本文档作为技术面试八股提取与口语化回答产物的最终验收标准。
 
-## Ready to Speak
+## 1. 可直接开口（Ready to Speak）
 
-- Write the 60- and 90-second introductions as complete natural scripts.
-- Write two complete 2–3 minute project stories.
-- Write at least ten to twelve complete high-probability answers.
-- Place memory bullets after scripts, never instead of scripts.
-- Add a transition into each project, a stop sentence, and optional expansion directions.
-- Make every spoken passage sound natural when read aloud in the candidate's first person; source provenance and internal claim statuses never appear in it.
+- 每一道核心面试问题都必须提供**完整的自然口语化参考答案**，写入 Markdown 引用块（`>`）内。
+- 记忆脉络或关键词提示只能放在完整口述稿**之后**，绝不能用要点提纲替代口述稿。
+- 口述内容读出声时必须像真实的工程师候选人在现场对话：句子长短得当、逻辑过渡自然、结论清晰、语气沉稳专业。
+- 绝不在口述稿中暴露任何材料来源或内部状态词（如“简历中记录”“材料显示”“文档指出”“笔记提到”“`Verified`”“`Confirm`”等），也绝不出现“本文总结”“综上所述”“候选人应该这样答”等旁白腔。
+- 在恰当位置提供自然收口（停止句）或顺势展开的接口，避免回答没完没了或生硬中断。
 
-## Role Translation
+## 2. 技术深度与场景融合（Technical Depth & Grounding）
 
-- Lead with the candidate story most directly connected to the target business problem.
-- Translate every project into the target role's language without changing its facts.
-- Do not choose a polished process or system story over a less polished but more direct operating story.
-- If the direct proof is missing, label the best story provisional and request the missing case.
+- **纯技术知识材料**：提取的问题真正具备面试考察价值和区分度，而不是原文小标题的机械改写；回答把底层原理、因果链条、关键取舍和常见边界讲透，口语化绝不等于“讲浅了”或“概念不准”。
+- **简历及项目材料**：回答重心落在项目背后的技术八股、底层原理、技术选型与方案取舍，并把这些技术逻辑自然融入真实项目约束之中，而不是流水账复述项目经历。
+- **不强制套用固定模板**：根据问题类型（原理、对比、项目深挖、排查、设计、边界追问）灵活组织叙事顺序，不把所有回答机械塞进 STAR 或“第一、第二、第三”的背诵框。
 
-## Persuasion and Safety
+## 3. 真实性与安全边界（Truthfulness & Safety）
 
-- Establish why the candidate fits before discussing gaps.
-- Keep evidence and strengths dominant; keep warnings compact.
-- Pair every gap with adjacent proof, learning method, and early action.
-- Preserve ownership, metric, period, denominator, and attribution boundaries.
+- 严禁虚构材料中不存在的项目经历、业务规模、QPS、优化百分比、线上事故或源码修改。
+- 严格区分候选人真实项目事实（`Verified` / `Candidate-confirmed`）、客观通用技术原理（`General-knowledge`）与假设性工程推断（`Derived-safe`），不把通用知识伪装成个人经历，不把团队结果说成个人独立主导。
+- 项目材料缺少关键参数或指标时，不静默删掉该项目的技术深挖题，也不擅自脑补数据；保留问题、写出最扎实的安全版口述稿，并把待补充细节集中放进“事实边界与待确认清单”。
 
-## Interview Usability
+## 4. 面试可用性（Interview Usability）
 
-- Put an independently usable Battle Card before the full handbook.
-- Keep the complete introduction and story memory cards adjacent; do not interrupt them with company analysis.
-- Separate P0, P1, and P2 by rehearsal priority, not by whether content exists.
-- Include likely follow-ups and factual anchors for each core story.
-- Include motivation, role understanding, project depth, business judgment, collaboration, leadership, failure or conflict, gap, departure, and career-break questions when relevant.
-- End with a short rehearsal schedule and final claim card.
-- Include a compact company-and-role STARS map even when the interview is imminent.
+- 顶部有清晰的知识点/项目覆盖清单及 `P0/P1/P2` 优先级，一眼能看出覆盖了什么、应该先练哪几题。
+- 高频核心题（尤其是 `P0` 与项目深挖题）在必要时配有高价值的**延伸追问**及回答抓手，帮助候选人应对面试官的连环深挖。
+- 文档主次分明，聚焦“面试问题 + 口语化参考答案（+ 追问与边界）”，不夹带无关的 JD 诊断、公司调研、HR 寒暄或冗长背景分析。
 
-## Failure Conditions
+## 5. 失败判定条件（Failure Conditions）
 
-Reject and revise the handbook when any condition is true:
+只要命中以下任意一条，即判定产物不达标，必须修订后再交付：
 
-- Core questions contain only bullet outlines.
-- Fewer than ten high-probability answers are provided without a user request for brevity.
-- The primary story does not address the target role's central problem and is not labeled provisional.
-- Gap and warning sections dominate the candidate's narrative.
-- A short deadline removes useful answers instead of changing rehearsal priority.
-- Company stage, priorities, culture hypotheses, or interview implications are omitted solely because Sprint mode was selected.
-- The Battle Card cannot be used without searching the full document for the next item to rehearse.
-- A resume is available but the handbook never explains the recruiter's first impression or top validation risks.
-- Company or brand identity is ambiguous but the handbook presents brand-specific conclusions as confirmed.
-- The document is analytically correct but cannot be practiced aloud as written.
-- A spoken passage says that a resume, document, work asset, or evidence status records, proves, or confirms the candidate's own experience.
+- 任意一道核心面试题只有要点提纲、表格或关键词，没有完整的口语化参考答案。
+- 引用块里的“口述答案”读起来像书面知识总结、教科书定义摘抄、博客段落或机械罗列的 1/2/3/4 条目。
+- 口述答案中为了追求口语感而出现明显技术错误、概念混淆，或丢失了关键底层原理与专业准确度。
+- 针对简历/项目材料生成的回答只是在复述项目经过，没有挖出背后的技术八股、底层原理或选型取舍。
+- 虚构了材料中未提及的项目经历、配置参数、线上故障或量化指标。
+- 强行把原理题或选型题套进 STAR 等僵硬模板。
+- 口述引用块中泄漏了“简历记录”“材料显示”“文档提到”“笔记写着”“Verified/Confirm”等旁白或状态语言。
+- 仅因某项目指标不全就将其从技术深挖中静默丢弃，未在覆盖清单中体现处置。
+- 存在重复的一级/二级大章节，或未经过朗读测试导致句子拗口、无法直接说出口。

@@ -1,196 +1,111 @@
 ---
 name: prepare-interview-pack
-description: "Create an end-to-end, evidence-backed interview handbook and rehearsal plan from an active JD, resume, career assets, interview time, and interview round. Use for full interview preparation: recruiter first-impression screening, JD diagnosis, competency ranking, experience mapping, self-introductions, project stories, predicted questions, gap answers, memorization priorities, mock follow-ups, and Notion or Markdown publication. Do not use for resume rewriting, cover letters, offer evaluation, job discovery, or post-interview messages; use the relevant job-search skill for those tasks."
+description: "Extract high-value technical interview questions (八股、底层原理、技术选型与方案取舍、项目深挖、场景与排查) from any technical knowledge material, resume/project material, or mixed/other material, and generate natural, technically accurate, ready-to-speak first-person candidate answers with optional follow-up questions. Use whenever the user wants to turn study notes, tech articles, docs, code/READMEs, resumes, or project summaries into interview Q&A and spoken rehearsal scripts without requiring a job description. Do not use for resume rewriting, cover letters, offer evaluation, job discovery, or pure non-technical HR preparation."
 ---
 
-# Prepare Interview Pack
+# 技术面试八股提取与口语化回答生成（Prepare Interview Pack）
 
-## Current local vault workflow
+将任意技术相关输入材料转化为**有面试考察价值的技术问题 + 候选人在真实面试中可直接开口说出的完整口语化参考答案**，并在必要时补充高频延伸追问与安全边界提示。
 
-Use the current career vault directly for local resume and interview tasks. Read [references/direct-vault-reading.md](references/direct-vault-reading.md) for the reading and update contract. A separate maintained evidence package is not required; exports are optional one-time transfer outputs. This direct-read mode supersedes export preferences elsewhere for local work.
+核心目标不是写书面知识总结、答题提纲或机械背诵稿，而是产出**自然、专业、有逻辑、有技术深度、像真正理解技术的人在回答**的口语化表达，同时守住技术准确性与事实真实性红线。
 
+## 适用边界
 
-Build an adaptive interview-preparation system, not a fixed long report. Optimize for truthful claims, persuasive spoken delivery, and the candidate's remaining preparation time. Keep the answer library complete even when rehearsal time is short.
+- **适用场景**：从纯技术知识材料、个人简历与项目材料，或混合/其他技术材料中提取技术面试问题，并生成可直接开口练习的参考答案与延伸追问；也支持基于已生成的问答库开展模拟追问与口述稿打磨。
+- **不依赖特定岗位 JD**：无需岗位 JD、公司背景或非技术面试轮次信息即可直接运行。若用户额外提供方向或职级（如“Java 后端 / 前端 / AI 工程 / 校招 / 社招中高级”），仅用于校准考察重点与技术深度，不引入求职匹配或公司调研流程。
+- **不适用场景**：单独的简历改写、求职信、Offer 评估、职位搜索或纯 HR 谈薪/职业规划类非技术准备。
 
-## Apply the Scope Boundary
+## 第一步：接收材料与输入路由
 
-Use this skill when the requested outcome is a complete interview handbook or rehearsal plan. If the user only wants a tailored resume, cover letter, offer review, job search, or follow-up message, route to the relevant job-search skill. If both are requested, complete the application artifact first, then use the approved facts here.
+先完整通读用户提供的全部材料（文本、笔记、文档、简历、项目说明、代码/README、复盘或对话记录等）。如用户未提供任何材料且未指定技术主题，提出一个简短澄清问题获取材料，不要凭空编造项目经历。
 
-## Gate the Inputs
+阅读 [references/routing-and-scoring.md](references/routing-and-scoring.md)，按材料类型采取对应提取策略：
 
-Locate:
+1. **纯技术知识材料**（笔记、八股文档、源码解析、技术博客、框架/中间件文档、错题集等）：
+   - 提取核心知识点，重构为**真正有面试考察价值和区分度**的技术问题（如核心原理、执行流程、机制对比、边界条件、性能调优、线上故障排查），避免把原文小标题机械改成“什么是 X”的浅层问答。
+   - 回答以扎实的底层逻辑和清晰脉络为核心，兼顾口语自然度与专业深度。
+2. **简历及项目材料**（简历、项目总结、架构设计文档、代码片段/README、性能优化或故障复盘等）：
+   - **禁止单纯复述项目经历**。重点从项目技术栈、架构模块、业务瓶颈与改造动作中，向下深挖对应的**技术八股、底层原理、技术选型理由、方案取舍（Trade-off）及高并发/一致性/稳定性落地细节**。
+   - 回答必须做到**“技术原理 + 真实项目场景”有机融合**：先正面回应技术问题或方案结论，再结合材料中真实存在的项目约束、权衡逻辑与落地方式把原理讲活。
+3. **其他类型或混合材料**（如“简历 + 技术笔记”、面试录音整理、技术方案评审、Bug 排查记录、零散问答草稿等）：
+   - 灵活提取其中具有技术面试价值的知识点、工程判断与排查思路，转化为高质量技术问答。
+   - 若同时包含技术知识点与项目经历，主动建立二者联动——用项目场景印证技术原理，用技术原理反推项目深挖题。
 
-- The complete JD.
-- At least one candidate evidence source: current resume, canonical claim register, or career asset library.
-- Interview time and round, when available.
-- Desired output language and publication target.
+**题量匹配材料密度**：不凑数，也不遗漏高价值考点。通常单主题精简笔记提炼 3～6 题并配深挖追问；完整技术文章或单个项目提炼 6～10 题；完整简历或体系化知识文档提炼 10～15+ 题（按主题或优先级分组）。若用户指定题量或聚焦范围，严格遵照用户要求。
 
-Treat the JD and candidate evidence as critical. If either is absent and cannot be located, ask one concise question and pause the full handbook. Do not construct candidate stories from assumptions.
+## 第二步：建立知识点与项目覆盖清单
 
-Treat interview time and round as important but non-blocking. If absent, use Standard mode and Hiring Manager round, then label both assumptions. Follow the user's language unless asked otherwise. Use Markdown unless the user explicitly requests a connected document service.
+在起草答案前，先梳理材料中的核心技术主题或命名项目，建立极简覆盖清单并给出明确处置：
 
-## Route Before Analyzing
+- `P0`：核心高频考点、项目关键技术架构或最容易被连环追问的深水区；提供完整口语化参考答案、记忆脉络、延伸追问与安全边界。
+- `P1`：重要常规考点或次核心技术模块；提供完整口语化参考答案、记忆脉络，必要时补充 1～2 个追问。
+- `P2`：边缘知识点、基础概念或低频背景项；提供精炼完整口语回答，避免冗长。
+- `Excluded`：确属重复、过时、纯寒暄/非技术信息或超出用户指定范围的内容；简要注明排除原因。
 
-Read [references/routing-and-scoring.md](references/routing-and-scoring.md), then select:
+**防遗漏红线**：对于简历/项目材料，不能因为某个项目缺少具体量化指标或配置细节就静默丢弃它涉及的技术深挖题；应保留该问题，在口述稿中基于已确认事实与底层原理给出最扎实的安全表达，并把缺失的项目细节放入待确认清单。
 
-- **Sprint mode** for less than 24 hours.
-- **Standard mode** for 1–3 days or an unknown deadline.
-- **Deep mode** for more than 3 days.
+## 第三步：守住技术准确性与事实安全边界
 
-Also select the interview-round lens: HR, Hiring Manager, Cross-functional, Final, or Mixed/Unknown. Let the user override either selection. Use the mode to change rehearsal priority and research depth, not to remove the core answer library.
+口语化绝不能以牺牲技术准确性、专业性和知识深度为代价，也绝不允许虚构候选人的项目经历、业务指标或技术细节。
 
-When the user identifies an earlier handbook as a stronger reference or asks for a comparison, read the actual reference artifacts before drafting. Compare P0 discoverability, role specificity, spoken naturalness, evidence boundaries, useful depth, total length, and duplication. Reuse structural strengths, not role-specific claims. A newer handbook must not become harder to rehearse merely because it contains more analysis.
+在内部整理事实与知识时，严格区分五类来源边界：
 
-## Build the Evidence Ledger
+- `Verified`：输入材料明确写出的项目事实、技术选型、架构细节、指标或个人职责，可直接转化为第一人称口述。
+- `Candidate-confirmed`：用户在本轮或先前对话中明确确认的真实细节与口径，可在确认边界内直接口述。
+- `General-knowledge`：客观、标准、无争议的计算机基础、源码机制与工程实践知识。可用于讲透纯技术八股和补充原理深度，但**严禁将通用知识伪装成候选人项目里“实际发生过”的经历、配置或线上故障**。
+- `Derived-safe`：基于已有事实或技术原理作出的保守工程判断、设计推理或假设性方案。口述时必须诚实限定为思路或推断（如“如果让我来设计的话…”“从原理上看一般会…”），不能说成过去做过的历史结果。
+- `Confirm` / `Conflict` / `Do not use`：材料中未写明但面试极可能被追问的项目参数（如具体 QPS、数据量、超时阈值、真实线上指标）、前后矛盾的描述或无依据的夸大说法。统一放入底部的**事实边界与待确认清单**，严禁编造进口述答案。
 
-Read all relevant candidate sources before drafting. Record each material claim with project, period, exact candidate role, actions, metric definition, baseline, result, denominator, timeframe, ownership scope, and source pointer.
+涉及简历/项目材料时，同时遵守：
 
-Apply this source priority:
+- 明确区分个人职责边界（主导设计 `owned`、共同负责 `co-owned`、参与实现 `participated`、接手维护 `inherited`），不把团队成果自动包装成个人独立产出。
+- 保留真实指标口径（单位、统计周期、样本范围、对比基线），不同阶段或不同分母的数据分开表述，不强行拼凑增长率。
 
-1. Candidate-approved canonical claims.
-2. Resume and formal project records.
-3. Contemporaneous work assets.
-4. Prior interview drafts.
+## 第四步：严格隔离三层结构与生成口语化回答
 
-Assign one status to every claim:
+全程严格执行**三层隔离规范**（源自原 Skill 的核心表达约束）：
 
-- `Verified`: supported by documentary evidence and safe to speak.
-- `Candidate-confirmed`: explicitly confirmed by the candidate and safe to speak within the confirmed metric, period, population, ownership, and publication boundaries. This may include historical numerical results when the approved career vault records them as `user-confirmed`.
-- `Derived-safe`: a conservative method or interpretation derived from verified evidence; safe as analysis or future approach, not as a historical result.
-- `Confirm`: plausible but requires candidate confirmation.
-- `Conflict`: sources disagree.
-- `Inference`: analysis rather than candidate fact.
-- `Do not use`: unsupported or misleading.
+1. **口述层（Speakable Layer）**：所有候选人可以直接开口说的完整参考答案，统一放入 Markdown 引用块（`>`）内。
+   - **纯正第一人称候选人视角**：直接自然陈述技术理解与项目实践，绝不出现“根据材料/简历显示/文档记录/笔记中提到/文中指出/综上所述/本文介绍/候选人可以这样答”等旁白或编辑语言，也不允许出现 `Verified`、`Confirm`、`Derived-safe`、`General-knowledge` 等内部状态标签。
+   - **完整表达，绝非提纲**：引用块内必须是连贯自然的口语段落，不允许把答案写成项目符号列表（`- ` / `* `）、干瘪的“1. 2. 3.”要点罗列或教科书式定义摘抄。
+   - **按题型灵活组织，不强制套用 STAR**：根据具体问题类型选择最顺畅的工程叙事脉络（详见 [references/routing-and-scoring.md](references/routing-and-scoring.md)），如“一句话定性 → 核心机制主线 → 关键取舍/坑 → 场景收尾”“先抛选型结论 → 真实约束 → 核心维度对比 → 兜底边界”等，让回答像真正理解技术的人在现场拆解问题，而不是套模板背八股。
+   - **自然节奏与过渡**：多用清晰短句和口语过渡（如“其实底层最核心的是…”，“具体到我们当时那个场景…”，“这里有个很容易忽略的边界…”），把专业术语、底层数据结构、关键机制讲准、讲透、讲顺。
+   - **诚实边界与自然收口**：遇到项目未涉及的深度或材料未覆盖的参数时，用自然口语守住边界（停止句），不硬编、不心虚。
+2. **记忆与追问层（Memory & Follow-up Layer）**：紧跟在口述引用块**外部下方**，保持简洁：
+   - **记忆脉络**：1～3 条极简关键词链，用于开口前快速唤起逻辑顺序（永远放在完整口述稿之后，绝不替代口述稿）。
+   - **延伸追问**：必要时（尤其是 P0 核心题和项目深挖题）补充 1～3 个面试官最可能接着问的深入追问；对 P0 追问附带一句核心回答抓手或简要口语应对方向。
+   - **安全边界 / 展开方向**（按需）：标明本项目/本题不能乱编的红线、停止句提示，或面试官感兴趣时可顺势展开的技术方向。
+3. **核验与覆盖层（Analysis & Verification Layer）**：位于文档顶部覆盖清单与底部按需附录中，承载主题覆盖状态、项目事实边界与待候选人确认的缺失细节，绝不混入口述层。
 
-Use `Verified` when documentary evidence supports the claim. A numerical result or historical ownership claim may instead be `Candidate-confirmed` when the candidate explicitly confirms it and its speaking boundary is complete enough to avoid a misleading comparison. Use `Derived-safe` only for clearly framed judgment, transferable method, or future action. Put `Confirm`, `Conflict`, and unsupported `Inference` items in a separate verification list. Never convert a team result into personal ownership. Distinguish owned, co-owned, participated, and inherited work.
+**强制朗读测试（Read-Aloud Test）**：每段口述稿写完后，必须以候选人身份逐句默读一遍。只要出现“像教材定义”“像博客总结”“像分析报告旁白”“像背诵一二三四条目”的句子，立刻重写为自然流畅的口语表达。
 
-When a Career Proof v0.2 vault is available, treat a claim as eligible for a speaking script only when all of these are true:
+## 第五步：质量校验与交付
 
-- `status` is `verified` or `user-confirmed`;
-- `publication_permission` permits the intended use, such as `application-only` for a targeted resume or interview;
-- there is no unresolved conflict affecting the statement;
-- the available period, population, calculation, and ownership fields are sufficient for the exact wording used.
+交付前，依次对照：
 
-Map eligible `verified` claims to `Verified` and eligible `user-confirmed` claims to `Candidate-confirmed`. Do not downgrade an explicitly confirmed result value to `Confirm` merely because a finer detail such as the exact month remains optional. Put that missing detail in a refinement note. If populations differ across stages, state each stage separately rather than manufacturing a same-denominator trend. Claims with `not-approved` permission remain excluded even when their truth status is confirmed.
+- [references/output-template.md](references/output-template.md)（输出结构与三层隔离格式）
+- [references/gold-quality-standard.md](references/gold-quality-standard.md)（黄金质量标准与失败红线）
+- [references/quality-checklist.md](references/quality-checklist.md)（交付前逐项核查清单）
 
-Evidence status and source provenance are analyst-facing metadata. A supported claim may enter a speaking script, but the script must state the experience directly in the candidate's first person; it must never say that a resume, document, work asset, or evidence record proves or records the claim. If a claim is not safe without citing its source, exclude it from the speaking script and place it in the verification list.
+当输出为本地 Markdown 文件且环境具备 Python 时，运行校验脚本：
 
-## Run the Recruiter First-Impression Lens
+```bash
+python3 scripts/validate_pack.py <output.md>
+```
 
-When a complete resume is available, read [references/resume-screening-lens.md](references/resume-screening-lens.md) before story selection. Simulate both HR and hiring-manager screening, then convert the result into:
+可根据实际情况附加参数：
 
-- The candidate identity perceived in the first scan.
-- The three most consequential interview validation risks.
-- Missing, synonymous, adjacent, and unsupported JD language.
-- Weak evidence in role-critical claims.
-- The questions and proof needed to resolve those risks in interview.
+- `--min-questions <N>`：检查提取的编号题目数量下限；
+- `--topics <manifest.json|manifest.txt>`：校验核心知识点或简历项目是否全部出现在覆盖清单并标注了 `P0/P1/P2/Excluded`；
+- `--has-project-material`：当输入包含简历或项目材料时，检查是否具备事实边界/待确认说明。
 
-Keep this diagnostic compact in the handbook. Do not rewrite the resume unless the user separately requests an application artifact. If only extracted text is available, label the result a content-order simulation; inspect the rendered first page when a PDF is available.
+将脚本报出的所有 `ERROR` 视为必须修复项，逐条审视 `WARNING` 并修复合理问题；若环境无法运行脚本，如实说明并改用人工逐项核查。
 
-## Enforce Resume Project Coverage
+### 模拟面试与迭代（可选闭环）
 
-When a complete resume is available, create a resume-project manifest before selecting stories. Include every named project, representative initiative, and recent project that an interviewer could point to on the resume. Do not limit the manifest to claims that already have complete metrics.
+若用户希望基于生成的问答库继续模拟面试：
 
-For every manifest item, assign one explicit disposition:
+- 保持评分卡空白，切勿在用户未实际作答前虚构评分或模拟记录。
+- 逐题提问并按真实技术面试官方式追问，依据 [references/routing-and-scoring.md](references/routing-and-scoring.md) 的 5 维技术评分卡（技术准确性、原理深度、逻辑清晰度、事实与边界严谨度、口语自然度）给出反馈，并据此直接迭代优化对应口述稿。
 
-- `P0`: directly relevant to the JD or likely to be challenged in the interview; provide a complete spoken story.
-- `P1`: relevant secondary proof; provide a safe 60–90 second answer.
-- `P2`: background, gap-period, or lower-priority proof; retain a concise answer or fact boundary.
-- `Excluded`: omit only when genuinely irrelevant, duplicated, prohibited, or outside the requested interview scope; record the reason.
-
-Evidence quality changes what the candidate may claim, not whether a resume-listed project remains discoverable in the handbook. If a project has incomplete or conflicting result evidence, retain the project, write the strongest safe version using its verified role, judgment, and actions, and move only the unsafe result to the verification list. Never silently drop a resume project because its metric is `Confirm`, `Conflict`, or unavailable.
-
-Make the coverage ledger visible near the story-selection or requirement-to-evidence section. Before delivery, confirm that every manifest item appears with a P0, P1, P2, or Excluded disposition. When the validator is available, save the manifest as JSON or one project per line and pass it with `--resume-projects`.
-
-## Verify Basic Company Context in Every Mode
-
-Before company-specific positioning or STARS analysis, read [references/company-research.md](references/company-research.md) and complete basic company verification in Sprint, Standard, and Deep modes. Deadline changes research depth, not whether this step occurs. Verify the exact name against the original JD or image before searching; do not silently trust OCR or a prior draft.
-
-Cover identity and brand relationships, scale and business model, recent developments, conflicting evidence, and interview implications. Use current authoritative sources where available. Record actual searches, sources read, dates, findings, and unresolved gaps in `company-research.json`. A heading, generic STARS hypothesis, or unsearched `unknown` is not research completion. Attach each supported research topic to the exact source image/block/paragraph and a short evidence excerpt. Distinguish publication dates from page updates. Before publication, manually verify that cited excerpts really occur in the pointed-to sources; a record naming the wrong screenshot is not adequate attribution. If browsing is explicitly prohibited or tools are unavailable, document that exception and continue with clearly bounded supplied evidence; lack of public results must not block the candidate's answer library.
-
-## Decode the Role
-
-Identify the hiring problem, outcome groups, must-haves, preferred qualifications, hidden constraints, and likely evaluation criteria.
-
-Resolve company identity at four levels when relevant: recruiting entity, parent company, brand or business unit, and the actual team or market. Search user-provided sources first. If identity remains ambiguous, state the boundary, avoid high-confidence brand-specific claims, analyze the confirmed and provisional levels separately, and put one identity-confirmation question in P0.
-
-Rank the five most relevant standard competencies with the scoring rubric in [references/routing-and-scoring.md](references/routing-and-scoring.md). Show the total score, decisive JD evidence, and interview implication. Do not invent keyword counts.
-
-For STARS analysis:
-
-- Assess parent company, business unit, and role separately when evidence allows.
-- Use Start-up, Turnaround, Accelerated Growth, Realignment, Sustaining Success, or `Not classifiable`.
-- State confidence and evidence for each conclusion.
-- Describe culture as a testable hypothesis, not a confirmed fact.
-
-Include a compact company-and-role STARS map in every mode, including Sprint. Compress the research detail when time is short, but never omit stage, priorities, culture hypotheses, and interview implications.
-
-If current company facts materially affect the analysis, verify them with current authoritative sources unless the user asks not to browse. Prefer company sites, investor materials, official announcements, and authoritative industry sources over job-board summaries.
-
-Describe the dream candidate through a typical day, plain-language superpower, representative success pattern, synthesized belief statement, and pain profile. Label the belief statement as a synthesis; never present it as an employer quotation.
-
-## Map Evidence and Select Stories
-
-Build a requirement-to-evidence map using `Strong`, `Transferable`, or `Gap`. Cite the exact project and eligible approved claim behind each match.
-
-Score candidate stories with the rubric in [references/routing-and-scoring.md](references/routing-and-scoring.md), then select:
-
-- One primary story that best solves the role's central pain and clears the directness threshold.
-- One backup story covering a different top competency.
-- One optional conflict, failure, or risk example when the chosen mode includes it.
-
-If no story clears the directness threshold, ask for one role-critical example. When the interview is imminent, continue with the best available story but label it `provisional`, state what it cannot prove, and do not pretend that an adjacent system project is direct commercial ownership.
-
-Frame domain-adjacent experience as transferable method only when the underlying decisions and work are genuinely comparable. Acknowledge material gaps directly.
-
-## Generate Spoken Answers
-
-Create a one-line positioning statement plus 60-second and 90-second introductions in every mode. Add a 30-second version when HR screening is likely. Structure project stories as conclusion → context → exact role → key judgment → actions → eligible result → transfer to the target role.
-
-Follow the duration guidance in [references/routing-and-scoring.md](references/routing-and-scoring.md). Prefer short sentences and natural transitions. Mirror the candidate's normal vocabulary when evidence of their speaking style exists. Keep written analysis separate from words intended to be spoken.
-
-Treat introductions, project scripts, complete question answers, transitions, stop sentences, and culture-fit phrases as candidate-facing speech. In those passages:
-
-- Convert supported facts into direct first-person language. Preserve the actual metric boundary; for example, say `项目初期客户使用率为 15%，后期全量推广阶段整体覆盖率达到 100%` when the stages or populations differ.
-- Never expose provenance or workflow labels such as `简历记录`, `简历中显示`, `根据简历`, `工作资料证明`, `Verified`, or `Confirm`.
-- Express boundaries as ownership, metric, period, or domain limits, not as commentary about what the resume contains.
-- Keep evidence anchors outside the spoken passage. Make them compact fact reminders; place source pointers and claim statuses only in the analysis appendix or final claim card.
-
-After drafting, read every candidate-facing passage as if the candidate were saying it aloud. Rewrite any sentence that sounds like an analyst, recruiter, editor, or document narrator.
-
-Generate at least 10–12 high-probability questions in every mode. Write a complete, natural spoken answer for every core question; add bullets only as a memory aid after the script. For the five P0 questions, also include an evidence anchor, the most likely follow-up, and a stop sentence or safe boundary. For remaining P1 questions, a complete answer plus one-line memory headline is sufficient unless the risk is material. Generate questions according to the round lens:
-
-- HR: motivation, stability, compensation, transitions, and baseline fit.
-- Hiring Manager: business judgment, project depth, metrics, prioritization, and execution.
-- Cross-functional: collaboration, conflict, boundaries, dependencies, and influence.
-- Final: strategic understanding, maturity, values, leadership range, and long-term potential.
-
-For each introduction and project story, provide a transition sentence, a stop sentence, and two or three directions for optional expansion. Tie every culture-fit phrase to a real project. Draft gap answers as brief acknowledgement → adjacent evidence → learning method → early action plan. Tailor three interviewer questions to current priorities, success measures, decision rights, or blockers.
-
-Keep the document strengths-led: spend most speaking content proving fit and capability. Keep warnings, gaps, and prohibitions compact and pair every material gap with the strongest truthful counter-evidence. Do not let risk controls dominate the candidate narrative.
-
-## Create the Rehearsal Loop
-
-Include three layers of follow-up for each P0 story:
-
-1. Why did you make that judgment?
-2. What did you personally do?
-3. How was the result measured?
-
-Provide a self-rehearsal scorecard for relevance, clarity, credibility, ownership precision, and spoken delivery. Do not claim that a mock interview occurred unless the candidate actually answered. When the user continues, run the questions interactively, score the responses, and revise the scripts from observed weaknesses.
-
-## Prioritize and Publish
-
-Read [references/output-template.md](references/output-template.md) and [references/gold-quality-standard.md](references/gold-quality-standard.md). Produce a two-layer artifact: a compact Battle Card first, followed by the complete answer library and analysis appendix. Keep the core spoken-answer sections complete in every mode. In Sprint mode, make the Battle Card independently usable, mark what to rehearse first, and compress analysis appendices instead of deleting answers.
-
-Read [references/rapid-review-card.md](references/rapid-review-card.md) when the user asks for a last-minute card, the interview is within 24 hours, or the complete handbook is too long to use comfortably in one sitting. Produce the rapid-review card as a companion, never as a replacement for the complete answer library. Run `python3 scripts/validate_rapid_card.py <card.md>` before delivery when the card is a local Markdown artifact.
-
-Read [references/quality-checklist.md](references/quality-checklist.md) before delivery.
-
-Before delivery or publication, run `python3 scripts/validate_pack.py <handbook.md> --mode <sprint|standard|deep> --company-research <company-research.json>`. When a complete resume was read, also pass `--resume-projects <manifest.json|manifest.txt>`. Report the structural result separately from `research_status`. `unavailable` or `provided-only` must never be presented as completed current public research; `searched-with-gaps` must disclose the gaps. The research ledger check verifies coverage and evidence pointers, not source truth or whether a tool actually executed; manually inspect source relevance, freshness, and consistency with the handbook. Treat every reported error as a required revision. Review warnings explicitly and fix those that are relevant; never claim the artifact passed if the validator did not run successfully.
-
-When the user explicitly requests Notion, use the available Notion knowledge-capture workflow. Search exact role and artifact titles before writing. Update the existing role page by section unless the user requests a new page. Preserve unrelated content and candidate-approved facts. Add a last-updated date, avoid duplicate headings, fetch the result again, and return the page link. If a rapid-review card is required, create or update it as a child of the full handbook, add a prominent link near the top of the parent, and fetch both pages again. Verify required sections, link resolution, truncation, unknown blocks, and spoken-language provenance leaks before handoff.
-
-Otherwise deliver finished Markdown that can be pasted into Notion without restructuring.
-
-Lead with the immediate P0 rehearsal order. End with `Rehearse now`, `Review later`, and `Verify before speaking`.
+默认遵循用户的语言输出（中文材料默认输出中文；用户要求英文或其他语言时同步切换），以结构清晰、可直接阅读或复制到笔记软件的 Markdown 交付。

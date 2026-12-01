@@ -1,121 +1,113 @@
-# Routing and Scoring
+# 输入路由、回答组织与表达评分规范
 
-## Output Mode
+本文档定义三类输入材料的提取策略、按问题类型灵活组织回答的思路、口语化表达的核心规范，以及题目优先级与模拟演练评分标准。
 
-Every mode completes the basic company verification in [company-research.md](company-research.md) before drafting company-specific conclusions. Sprint uses a small set of relevant sources and concise findings; Standard adds role-relevant comparisons; Deep expands history, competitors, and strategic context when useful. A short deadline never substitutes an empty company section for research. Honor explicit no-browsing instructions and document access failures or genuinely unavailable facts.
+## 一、输入材料路由策略
 
-### Sprint — Under 24 Hours
+### 1. 纯技术知识材料
 
-Produce the complete core answer library, but prioritize:
+- **常见形式**：学习笔记、八股题库、技术文章、官方文档、源码分析、书籍摘录、错题整理。
+- **提取目标**：识别真正有面试区分度的核心知识点，转化为面试官在真实技术面中会问的自然问法。
+- **提炼原则**：
+  - 避免“把标题改成什么是 X”的浅层转化，优先拆解为：**为什么这样设计、底层怎么运转、和替代方案差在哪、什么场景会出问题、线上怎么排查/优化**。
+  - 若原文知识点过于零散，合并同主题碎片为一道有层次的综合题；若某一点非常核心（如 MVCC、事件循环、Raft 选举、KV Cache），拆出主问题 + 延伸追问，避免一题塞成万字论文。
+  - 回答基于客观准确的技术原理（`General-knowledge`），可以举通用典型场景辅助说明，但绝不凭空编造“我在某公司项目里做过”。
 
-- An independently usable Battle Card before the full handbook.
-- Interview snapshot and role diagnosis.
-- Compact recruiter first impression and three validation risks when a resume is available.
-- Compact company-and-role STARS map with stage, priorities, culture hypotheses, and interview implications.
-- P0 rehearsal order and time-boxed plan.
-- Five-competency ranking.
-- One-line positioning plus 60- and 90-second introductions.
-- Primary and backup project stories.
-- Ten to twelve highest-probability questions with complete spoken answers.
-- One main gap answer.
-- Three interviewer questions.
-- Final claim card and verification list.
+### 2. 简历及项目材料
 
-Keep supporting analysis compact. Exclude broad company history, secondary research, and nonessential industry study, but retain the compact STARS map. Do not remove core answers because time is short; label only the first five items as P0.
+- **常见形式**：个人简历、项目复盘、系统架构文档、性能优化记录、代码仓库 README、PR/设计评审文档。
+- **提取目标**：**核心不是复述“我做了什么项目”**，而是挖掘项目背后隐藏的**技术八股、底层原理、架构选型理由、方案取舍（Trade-off）及高并发/一致性/稳定性/可维护性落地**。
+- **提炼原则**：
+  - 看到简历里的技术关键词（如 Redis 分布式锁、Kafka 削峰、MySQL 分库分表、React 虚拟列表、RAG 检索优化），不要只问“介绍下这个项目”，而要深挖为：
+    - 为什么当时选这个方案而不是更简单的替代方案？（技术选型与取舍）
+    - 这块底层机制是什么，具体怎么落到你的业务约束上的？（原理 + 场景结合）
+    - 如果并发翻倍、下游超时、节点宕机或出现脏数据怎么兜底？（异常与边界）
+  - 回答采用**“技术原理 + 真实项目场景”自然融合**：原理讲准讲透，项目部分严格依据材料里真实存在的背景、技术栈、约束与动作，不虚构未提及的 QPS、数据量、故障或源码修改。
+  - 对缺少具体指标或关键配置的项目，保留其技术深挖题，只在口述稿中使用已确认事实，并将缺失细节记入底部的“待确认清单”。
 
-### Standard — 1–3 Days or Unknown
+### 3. 其他类型或混合材料
 
-Produce the Sprint content plus:
+- **常见形式**：“简历 + 技术笔记”混合输入、面试录音/逐字稿、故障排查日志、技术方案对比表、代码片段、零散草稿。
+- **提取目标**：灵活识别其中最具面试考察价值的知识点、工程实践、排障路径与架构取舍，转化为技术面试问答。
+- **联动策略**：若材料同时包含简历项目与技术笔记，主动把笔记里的核心知识点映射到真实项目场景中（或在纯技术题后顺带自然带出项目印证），提升回答可信度与实战感。
 
-- STARS and dream-candidate analysis.
-- Full requirement-to-evidence map.
-- Full recruiter first-impression diagnostic with HR and hiring-manager lenses.
-- A 30-second introduction when useful.
-- Additional round-specific follow-ups beyond the core ten to twelve questions.
-- Culture-fit phrases tied to evidence.
-- Compact domain primer.
-- Self-rehearsal scorecard.
+---
 
-### Deep — More Than 3 Days
+## 二、按问题类型灵活组织回答（不强制套用 STAR）
 
-Produce the Standard content plus:
+不要把所有问题硬塞进 STAR 或固定八股模板。按问题本身的技术属性选择最自然的推理脉络，以下为常用自然思路参考（可视问题灵活调整顺序）：
 
-- Expanded company research with authoritative sources beyond the baseline required in every mode.
-- Secondary conflict, failure, or risk story.
-- Multiple-round question strategy.
-- Expanded domain primer.
-- Live mock-interview plan and revision log when the candidate participates.
+| 问题类型 | 典型问法 | 推荐自然口述脉络 | 避免的坑 |
+| --- | --- | --- | --- |
+| **1. 概念定性与核心原理** | MVCC 怎么实现的？浏览器事件循环怎么跑的？Transformer 为什么用缩放点积？ | 一句话定性（它解决什么问题）→ 核心机制/执行主线（按因果或流程顺着讲）→ 关键设计细节或代价 → 常见边界/一句话收尾 | 照念教科书定义；只堆名词不讲因果链条 |
+| **2. 技术对比与选型取舍** | Redis 和 Memcached 怎么选？为什么用 Kafka 不用 RabbitMQ？SSR 和 CSR 怎么取舍？ | 先抛核心结论/最本质差异 → 挑 2～3 个最关键维度串联对比 → 各自的代价与适用边界 →（若有项目材料）回到项目约束说明为什么选它 | 像背对比表格一样机械列 6 条优缺点，没有主次 |
+| **3. 项目深挖与架构落地** | 你们项目里缓存和数据库一致性怎么保证的？这个模块高并发下怎么扛的？ | 先给方案结论 → 交代真实业务与技术约束 → 讲清核心落地机制及底层原理支撑 → 说明方案取舍与兜底策略 → 真实结果或边界收口 | 流水账复述项目背景；套 STAR 讲管理流程却没讲透技术原理 |
+| **4. 故障排查、调优与场景设计** | 线上 CPU 飙高/OOM 怎么排查？热点 Key 怎么防？如何设计一个分布式限流器？ | 先定主线（先止损再定位 / 先明确核心约束）→ 按排查或架构层级递进展开关键手段与底层依据 → 点出常见误区或边界 → 长期治理收尾 | 上来就零散抛命令或工具名，没有排查优先级与判断依据 |
+| **5. 底层细节与深度追问** | 如果 Redlock 发生 GC STW 怎么办？B+ 树分裂时锁怎么加？版本升级后有什么变化？ | 直接回应追问核心 → 讲清底层触发条件与推导逻辑 → 如涉及尚未深入源码的边界，坦诚界定熟悉范围并给出合理工程判断 | 不懂装懂强行编造源码细节，或被追问一句就直接卡死 |
 
-## Interview-Round Lens
+---
 
-Use the stated round. If unknown, label `Hiring Manager assumption` and include only essential HR risks.
+## 三、口语化表达与“去八股味”核心规范
 
-| Round | Allocate attention | De-emphasize |
-|---|---|---|
-| HR | motivation, transitions, stability, compensation, basic fit | deep implementation detail |
-| Hiring Manager | judgment, ownership, metrics, prioritization, execution | generic company praise |
-| Cross-functional | alignment, conflict, influence, dependency management | long career chronology |
-| Final | strategy, maturity, values, leadership range, long-term fit | feature-level minutiae |
-| Mixed | hiring-manager core plus one section for each confirmed attendee | speculative attendee profiling |
+这是本 Skill 最核心的质量底线。所有放进 Markdown 引用块（`>`）的参考答案，必须满足以下规范：
 
-## Story Selection Rubric
+### 1. 纯正候选人第一人称，严禁来源与状态泄漏
 
-Score each candidate story out of 100:
+- 口述层只说候选人在面试现场会说的话，绝不出现“根据材料”“简历中显示”“文档里提到”“笔记记录”“文中指出”“候选人可以回答”“综上所述”等旁白腔，也绝不出现 `Verified`、`Confirm`、`Derived-safe`、`General-knowledge` 等标签。
+- **反例（禁止）**：`> 根据我简历里的记录，我在订单项目中使用了 Redis 分布式锁（Verified），文档显示这里主要解决并发扣减问题。`
+- **正例（推荐）**：`> 我们当时在订单扣减库存这块用了 Redis 分布式锁，核心是为了防止高并发下同一个商品被重复扣减。`
 
-- Role-problem directness, 0–30: directly solves the central business problem in the JD.
-- Personal ownership, 0–20: shows a clear decision and actions personally owned by the candidate.
-- Verified outcome, 0–20: includes a defensible result relevant to the target role.
-- Decision depth, 0–15: demonstrates diagnosis, prioritization, tradeoffs, or resource allocation.
-- Follow-up defendability, 0–15: supports detailed questions on context, actions, metrics, and limitations.
+### 2. 像懂技术的工程师在拆解，而不是背诵提纲
 
-Require at least 70 for a primary story. Prefer a direct domain story over a more polished adjacent system story. If none scores 70, request a missing role-critical example; under urgent timing, use the highest-scoring story as `provisional` and disclose the missing proof.
+- 用因果、递进、转折等自然口语把逻辑串起来，尽量避免每道题都机械套用“第一、第二、第三、第四”报菜名。
+- 保留**完整准确的技术术语和底层机制**（例如 ReadView、Undo Log 版本链、页分裂、零拷贝、背压、幂等键等），用自然句式讲透，而不是把专业内容稀释成空洞大白话。
+- **反例（书面摘要/背诵感，禁止）**：
+  `> MVCC 即多版本并发控制，其核心由三部分组成：1. 隐藏字段，包括 trx_id 和 roll_pointer；2. Undo Log 版本链；3. ReadView 读视图。读已提交每次生成，可重复读只生成一次。`
+- **正例（自然专业口述，推荐）**：
+  `> MVCC 本质上是 InnoDB 用来解决“读写并发不互相阻塞”的一套机制，让普通快照读不用加锁也能看到一致性的数据。它底层其实靠三样东西配合：每行记录里藏着事务 ID 和回滚指针，改数据时旧版本会被串成一条 Undo Log 版本链；然后查询时会生成一个 ReadView，记录当前还没提交的活跃事务集合。查的时候顺着版本链往回找，比对事务 ID 和 ReadView 的水位，找到第一条对当前事务可见的版本就行。像 RC 和 RR 这两个隔离级别的核心区别，其实就是 RC 每次普通查询都会重新生成 ReadView，而 RR 只在事务里第一次快照读时生成一次，后面复用，所以能看到一致的快照。`
 
-## Competency Ranking Rubric
+### 3. 自然过渡、停止句与诚实边界
 
-Score each plausible standard competency out of 100, then rank the top five:
+- **自然过渡**：用短句把不同层次顺滑衔接，例如：
+  - 引入原理：“它底层之所以能做到这一点，核心是因为…”
+  - 切入项目：“具体到我们当时那个场景，其实限制条件在于…”
+  - 引出权衡：“这么做当然不是没有代价，比较明显的问题是…”
+  - 提示兜底：“为了防住这个边界情况，实际落地时一般还要加上…”
+- **停止句与安全边界**：回答讲到合适深度就干脆收尾，不画蛇添足；如果涉及材料未提及的项目数据或候选人尚未通读源码的细节，用自然口语守住边界，并留出开放接口：
+  - 示例：“这一块我们在项目里主要是结合业务场景做了选型和落地，更底层的源码实现我还没逐行通读过，不过从机制上理解核心思路大概是这样。”
+  - 示例：“大致的主流程就是这样，如果你对里面具体某个环节——比如故障切换或者内存淘汰细节——更感兴趣，我可以再往下展开。”
 
-- Frequency, 0–30: normalize meaningful mentions relative to other competencies.
-- Placement, 0–20: reward title/summary, responsibilities, and required qualifications more than preferred qualifications.
-- Explicit ownership, 0–25: reward language such as own, lead, independently, accountable, or drive.
-- Business impact, 0–15: reward direct connection to revenue, cost, risk, growth, quality, or delivery.
-- Cross-section recurrence, 0–10: reward appearance across multiple JD sections.
+### 4. 近似口述时长参考
 
-Show scores as analytical estimates. Include the decisive words or faithful paraphrases from the JD so the ranking can be audited. When scores are close, explain the tie-break using business impact and required-qualification placement.
+以下为起草节奏参考（非死板字数考核，以朗读顺口、信息密度合适为准）：
 
-## STARS Confidence
+| 题目复杂度 | 中文建议长度 | 英文建议长度 | 对应口述时长 |
+| --- | --- | --- | --- |
+| 精炼概念 / 单点原理题 | 180～300 字 | 110～185 words | 约 45～90 秒 |
+| 深度原理 / 对比选型 / 排查题 | 280～480 字 | 175～290 words | 约 1.5～2.5 分钟 |
+| 项目深挖 + 底层架构取舍题 | 380～600 字 | 230～360 words | 约 2～3 分钟 |
 
-Assess parent company, business unit, and role separately.
+如果一道题的答案被迫超过 650 字仍讲不完，说明问题粒度太大——应将主答案收敛在主线上，把次级分支下沉到**延伸追问**中，让真实面试呈现“主回答抓重点 + 等面试官追问再展开”的理想节奏。
 
-- High: multiple current authoritative sources align.
-- Medium: JD plus at least one authoritative source align.
-- Low: mostly inferred from the JD.
-- Not classifiable: evidence cannot distinguish stages.
+---
 
-## Spoken-Length Guidance
+## 四、优先级划分与模拟演练评分卡
 
-Time answers aloud when possible. Use these approximate drafting limits:
+### 题目优先级（用于覆盖清单与练习排序）
 
-| Answer | Chinese | English |
-|---|---:|---:|
-| 30-second introduction | 100–150 Chinese characters | 60–85 words |
-| 60-second introduction | 200–280 Chinese characters | 125–165 words |
-| 90-second introduction | 300–420 Chinese characters | 185–235 words |
-| Project story | about 2–3 spoken minutes | about 2–3 spoken minutes |
+- `P0`：材料中最核心的考察点、高频必考原理或项目里最容易被连环深挖的关键架构；优先练熟。
+- `P1`：重要常规考点或项目次核心模块；理解主线并能流畅展开。
+- `P2`：基础概念、补充细节或低频知识点；熟悉核心结论即可。
+- `Excluded`：重复内容、非技术寒暄或明确不在考察范围内的内容（须写明原因）。
 
-Treat these as drafting ranges, not rigid quotas. Prefer actual rehearsal timing.
+### 技术模拟演练 5 维评分卡（1～5 分）
 
-## Rehearsal Scorecard
+仅在用户实际进行口头或文字模拟作答后填写，未作答前保持空白：
 
-Score each response from 1 to 5:
+1. **技术准确性（Accuracy）**：核心概念、底层机制、边界条件是否准确无硬伤。
+2. **原理深度（Depth）**：是否讲清“为什么”与底层取舍，而非停留在 API 调用或表面名词。
+3. **逻辑清晰度（Clarity）**：结论是否明确，推理与过渡是否顺畅，听众能否一眼跟上主线。
+4. **事实与边界严谨度（Boundary Integrity）**：是否严格区分项目真实经历、通用原理与假设推断，不虚构数据、不越界吹嘘。
+5. **口语自然度（Spoken Delivery）**：读出来是否像真实工程师现场表达，有无书面总结感、提纲感或背诵感。
 
-- Relevance: answers the asked question and connects to the role.
-- Clarity: has one clear conclusion and an easy-to-follow sequence.
-- Credibility: uses verified facts without inflated certainty.
-- Ownership precision: distinguishes personal work from team outcomes.
-- Spoken delivery: sounds natural and fits the intended duration.
-
-Revise any P0 answer scoring below 4 on credibility or ownership precision before further memorization.
-
-## Selling Balance
-
-Use roughly 70–80% of spoken-answer content to prove strengths, judgment, actions, and results. Limit gap and warning language to roughly 20–30%. Pair each gap with adjacent proof and a credible adaptation plan.
+凡是 `P0` 题目在**技术准确性**或**事实与边界严谨度**上低于 4 分，应优先修正口述稿，再继续背诵练习。

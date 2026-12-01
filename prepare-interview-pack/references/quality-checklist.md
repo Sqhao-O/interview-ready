@@ -1,101 +1,37 @@
-# Quality Checklist
+# 交付前质量检查清单（Quality Checklist）
 
-Complete this check before delivery or publication.
+在交付最终 Markdown 产物前，逐项核查以下内容。
 
-## Routing
+## 1. 输入路由与覆盖完整性
 
-- The mode matches the deadline or records the user's override.
-- The interview-round lens is confirmed or explicitly labeled as an assumption.
-- Sprint mode keeps the complete core answer library while compressing analysis and research.
-- Every mode includes a company-and-role STARS map with priorities, culture hypotheses, and interview implications.
-- The output language follows the user.
+- 已通读用户提供的全部材料，准确识别材料类型（纯技术知识 / 简历与项目 / 其他或混合）。
+- 未强行要求提供 JD、公司信息或非技术面试轮次；若用户提供了方向或职级，已合理校准问题深度。
+- 顶部包含知识点/项目覆盖清单，核心考点或简历中的主要项目均有明确的 `P0`、`P1`、`P2` 或 `Excluded` 处置（`Excluded` 写明了具体原因）。
+- 简历/项目材料中，没有因为某个项目缺少量化数据而静默跳过其技术深挖题。
+- 题目数量与材料信息密度相匹配：既没有遗漏高价值考点，也没有为了凑数硬造水题。
 
-## Evidence Integrity
+## 2. 技术准确性与事实边界
 
-- A JD and candidate evidence source were actually read.
-- Every material claim has a status and source pointer.
-- Every numerical result, historical ownership claim, and past business outcome in speaking scripts is either documentary `Verified` or an eligible `Candidate-confirmed` claim from the approved career vault, with metric and ownership boundaries preserved.
-- Candidate-confirmed claims preserve the exact user-approved boundary; they may include eligible historical metrics when period, population, calculation, ownership, and publication permission are sufficient for the wording used.
-- Derived-safe statements are framed as methods, interpretations, or future actions rather than historical results.
-- Ownership is labeled as owned, co-owned, participated, or inherited.
-- Team outcomes are not presented as personal outcomes.
-- Metrics retain unit, definition, timeframe, denominator, and ownership scope when relevant.
-- Conflicts, inferences, and unsupported claims are separated from speakable content.
-- Source provenance and internal claim statuses remain in the analysis or verification layer, never in candidate-facing speech.
+- 所有技术概念、底层机制、数据结构、流程与边界条件均准确严谨，未因口语化而降级成错误或肤浅的大白话。
+- 涉及简历/项目材料时，没有虚构任何未在材料中出现的业务指标、并发量级、线上事故、参数配置或源码改动。
+- 严格区分了个人项目事实（`Verified` / `Candidate-confirmed`）、客观通用技术原理（`General-knowledge`）和保守工程推断（`Derived-safe`）。
+- 区分了主导（`owned`）、协作（`co-owned`）、参与（`participated`）与维护（`inherited`），未把团队产出包装为个人独立成果。
+- 缺失但高频被问的项目细节、材料冲突项已集中放入“事实边界与待确认清单”，未混入口述稿。
 
-## Resume Project Coverage
+## 3. 口语化表达与三层隔离（核心检查）
 
-- Every named project and recent initiative visible on the supplied resume appears in the coverage ledger.
-- Every listed project has an explicit `P0`, `P1`, `P2`, or `Excluded` disposition.
-- Every `Excluded` project has a concrete reason tied to relevance, duplication, prohibition, or scope.
-- Incomplete metrics narrow the project's result language; they do not cause the project itself to disappear.
-- Each P0 project has a complete spoken story, and each P1 project has a safe 60–90 second answer.
+- 每道题的完整口语化参考答案均放入 Markdown 引用块（`>`）内；记忆脉络、延伸追问与边界提示均位于引用块外。
+- **朗读测试通过**：逐段默读每个引用块，确认听起来像真正懂技术的候选人在现场自然回答，而非教材定义、书面总结、文档旁白或提纲列表。
+- 引用块内没有使用项目符号列表（`- ` / `* `）或机械的“1. 2. 3.”条目罗列替代连贯口述。
+- 引用块内绝无“简历记录”“简历中显示”“根据材料”“文档提到”“笔记指出”“文中说明”“综上所述”“本文”“`Verified`”“`Confirm`”等来源泄漏或编辑语言。
+- 回答组织随题型灵活变化（原理、对比、项目深挖、排查、边界追问各有自然脉络），未机械套用 STAR 等固定模板。
+- 针对简历/项目材料的回答真正做到了“底层原理 + 选型取舍 + 真实项目场景”的融合，而非单纯复述项目经历。
+- 重点题目的过渡句、收口方式（停止句）与诚实边界表达自然得体。
 
-## Analysis Integrity
+## 4. 追问、演练与结构规范
 
-- Basic company research was attempted in every mode, or an explicit no-browsing/access exception was recorded.
-- The exact company name was checked against the original source, including ambiguous image/OCR characters.
-- All five research topics have substantive findings or documented gaps; sources actually read have links or file pointers and access dates.
-- Material conflicts in entity, address, scale, financing, or brand ownership remain visible; copied secondary reports are not treated as independent corroboration.
-- Company findings change at least one relevant answer, priority, or interviewer question; speculative stage/culture claims stay labeled.
-- Supported research topics point to the exact image/block/paragraph with short observed excerpts; manual review confirms the excerpt and finding match that source.
-- Publication and update dates are separate, with observed date labels recorded; unknown dates remain null.
-- The research ledger passes `--company-research` validation and agrees with the handbook; report structural validity separately from research status and disclose access restrictions or gaps. A structural pass is not claimed as factual verification.
-
-- The recruiter first-impression diagnostic distinguishes HR and hiring-manager lenses.
-- The first-impression verdict is conditional on supplied evidence and does not pretend to know the real applicant pool.
-- Company identity is resolved across recruiting entity, parent, brand or business unit, and actual team when relevant.
-- Any unresolved company identity is labeled and converted into a P0 confirmation question.
-- The role mission is a business problem rather than a duty paraphrase.
-- Five competencies include auditable estimated scores and decisive JD evidence.
-- Must-haves and preferred qualifications are separated.
-- STARS evaluates company, business unit, and role separately or says Not classifiable.
-- STARS and culture conclusions include confidence and evidence.
-- Synthesized beliefs are not presented as real quotations.
-
-## Answer Quality
-
-- The Battle Card is first and independently usable under time pressure.
-- The complete 60-second introduction and primary or backup story cards are not separated by long analysis.
-- The 60-second introduction has positioning, relevant evidence, and motivation.
-- Drafted answers fit approximate spoken-duration limits.
-- Stories state exact role and key judgment early.
-- Primary and backup stories cover different top competencies.
-- The primary story scores at least 70 on directness, or is explicitly labeled provisional.
-- Each P0 story includes three-layer follow-ups.
-- Every core question has a complete spoken answer, not only bullets.
-- Every P0 question includes an evidence anchor, likely follow-up, and stop sentence or safe boundary.
-- The handbook contains at least ten to twelve high-probability questions.
-- The 60- and 90-second introductions are both present.
-- Each introduction and project story has a transition or stop sentence.
-- Gap answers acknowledge the gap and show adjacent evidence plus an early action plan.
-- Strengths and evidence dominate the speaking content; risk language does not dominate the narrative.
-- Culture phrases connect to real projects.
-- Interviewer questions are specific to current role challenges.
-- Every blockquoted speaking passage passes the read-aloud test: it sounds like the candidate, not an analyst describing the resume.
-
-## Rehearsal Integrity
-
-- The scorecard is included when required by mode.
-- Candidate scores remain blank until the candidate actually responds.
-- Any observed credibility or ownership score below 4 triggers revision.
-- The final claim card is short enough for immediate pre-interview review.
-- When a rapid-review card is triggered, it is independently usable within 30 minutes and links back to the complete handbook.
-- The rapid-review card contains no long company research, competency tables, full secondary question library, or source appendix.
-
-## Regression and Concision
-
-- If the user supplied or identified a stronger earlier handbook, the new artifact was compared against it on P0 discoverability, role specificity, spoken naturalness, evidence boundaries, depth, length, and duplication.
-- Major sections are not repeated; supplemental revisions are merged into the canonical section instead of appended multiple times.
-- More analysis did not push the introduction, primary story, or P0 rehearsal order deeper into the document.
-
-## Publication
-
-- Only mode-required sections are included, in standard order.
-- Existing unrelated Notion content and approved facts are preserved.
-- The page includes a last-updated date and no duplicated standard headings.
-- The published page is fetched again and checked.
-- Published Notion pages have no truncation or unknown blocks that hide required material.
-- A Notion rapid-review child page has a prominent working link near the top of the full handbook.
-- The handoff includes the page or file link and immediate P0 priority.
-- `scripts/validate_pack.py` completed successfully for the selected mode, or any inability to run it was disclosed.
+- 高频核心题（尤其是 `P0` 和项目深挖题）在必要时补充了切中要害的延伸追问（及核心回答抓手），避免肤浅无效的凑数追问。
+- 输出主次清晰，聚焦“面试问题 + 口语化参考答案（+ 必要延伸追问）”，未夹带与需求无关的 JD 匹配、公司 STARS、HR 自我介绍或反问模板。
+- 若包含模拟演练评分卡，在用户实际作答前保持分数空白，绝不虚构演练结果。
+- 文档无重复的一级/二级大章节，修订内容已合并到规范位置，而非在文末重复追加。
+- 如输出为本地 Markdown 且环境允许，已运行 `python3 scripts/validate_pack.py <output.md>`，修复了全部 `ERROR` 并核查了全部 `WARNING`；若无法运行脚本，已如实说明并完成人工核查。
