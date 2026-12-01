@@ -114,7 +114,7 @@ def find_duplicate_major_headings(text: str) -> list[str]:
 
 
 def extract_questions(text: str) -> list[dict[str, object]]:
-    """Extract numbered technical interview questions and inspect their spoken blockquotes."""
+    """Extract numbered technical interview questions and inspect 题目讲解, spoken answers, and optional follow-ups."""
     qa_scope = section(
         text,
         [
@@ -129,6 +129,18 @@ def extract_questions(text: str) -> list[dict[str, object]]:
     lines = qa_scope.splitlines() if qa_scope else [line for _, line in strip_fenced_code_blocks(text)]
     question_heading_re = re.compile(
         r"^(#{2,4})\s+(?:(?:Q\s*\d+|问题\s*\d+)(?:\s*[.、．:\-]\s*|\s+)|\d+[.、．:]\s+)(.+)$",
+        re.I,
+    )
+    explanation_re = re.compile(
+        r"^\s*(?:[-*]\s+)?(?:\*{0,2}|#{3,6}\s*)(?:题目讲解|解题思路|答题思路|答题讲解|why\s+this\s+answer|explanation)(?:\*{0,2})\s*[:：]?\s*(.*)$",
+        re.I,
+    )
+    followup_re = re.compile(
+        r"^\s*(?:[-*]\s+)?(?:\*{0,2}|#{3,6}\s*)(?:延伸追问|可能追问|常见追问|高频追问|follow-?ups?)(?:\*{0,2})(?:\s|[:：（(]|$)",
+        re.I,
+    )
+    label_boundary_re = re.compile(
+        r"^\s*(?:[-*]\s+)?(?:\*{0,2}|#{3,6}\s*)(?:答案|参考答案|口语答案|记忆脉络|延伸追问|可能追问|常见追问|高频追问|安全边界|展开方向|题型|answer|spoken\s+answer|follow-?ups?)(?:\*{0,2})(?:\s|[:：（(]|$)",
         re.I,
     )
 
@@ -147,27 +159,85 @@ def extract_questions(text: str) -> list[dict[str, object]]:
                 end_idx = scan
                 break
         body_lines = lines[start_idx + 1 : end_idx]
-        body_text = "\n".join(body_lines)
+
+        followup_start_idx: int | None = None
+        for idx, line in enumerate(body_lines):
+            if not re.match(r"^\s*>", line) and followup_re.match(line):
+                followup_start_idx = idx
+                break
+
+        main_lines = body_lines[:followup_start_idx] if followup_start_idx is not None else body_lines
+        followup_lines = body_lines[followup_start_idx:] if followup_start_idx is not None else []
+
+        first_quote_idx: int | None = None
+        for idx, line in enumerate(main_lines):
+            if re.match(r"^\s*>", line):
+                first_quote_idx = idx
+                break
+
+        first_explanation_idx: int | None = None
+        explanation_parts: list[str] = []
+        for idx, line in enumerate(main_lines):
+            if re.match(r"^\s*>", line):
+                continue
+            exp_match = explanation_re.match(line)
+            if exp_match:
+                first_explanation_idx = idx
+                inline_text = exp_match.group(1).strip()
+                if inline_text:
+                    explanation_parts.append(inline_text)
+                for cont in main_lines[idx + 1 :]:
+                    stripped = cont.strip()
+                    if not stripped:
+                        if explanation_parts:
+                            break
+                        continue
+                    if re.match(r"^\s*>", cont) or label_boundary_re.match(cont):
+                        break
+                    explanation_parts.append(stripped)
+                break
+
+        explanation_text = " ".join(explanation_parts).strip()
+        explanation_cjk = len(re.findall(r"[\u4e00-\u9fff]", explanation_text))
+        explanation_chars = len(re.sub(r"\s+", "", explanation_text))
+        explanation_words = len(re.findall(r"[A-Za-z0-9_'-]+", explanation_text))
+
         spoken_lines = [
             re.sub(r"^\s*>\s?", "", line).strip()
-            for line in body_lines
+            for line in main_lines
             if re.match(r"^\s*>", line)
         ]
         spoken_text = " ".join(part for part in spoken_lines if part).strip()
         non_ws_len = len(re.sub(r"\s+", "", spoken_text))
         word_count = len(re.findall(r"[A-Za-z0-9_'-]+", spoken_text))
         is_p0 = bool(re.search(r"(?:\[|\(|（|\b)P0(?:\]|\)|）|\b)", title, re.I))
-        has_followup = bool(
-            re.search(r"延伸追问|可能追问|常见追问|追问|follow-up", body_text, re.I)
-        )
+
+        has_followup = followup_start_idx is not None
+        followup_spoken_lines = [
+            re.sub(r"^\s*>\s?", "", line).strip()
+            for line in followup_lines
+            if re.match(r"^\s*>", line)
+        ]
+        followup_has_spoken_answer = bool(" ".join(part for part in followup_spoken_lines if part).strip())
+
         questions.append(
             {
                 "title": title,
                 "is_p0": is_p0,
+                "has_explanation": bool(explanation_text),
+                "explanation_before_answer": (
+                    first_explanation_idx is not None
+                    and first_quote_idx is not None
+                    and first_explanation_idx < first_quote_idx
+                ),
+                "explanation_chars": explanation_chars,
+                "explanation_words": explanation_words,
+                "explanation_is_cjk": explanation_cjk >= 20,
                 "has_spoken_answer": bool(spoken_text),
                 "spoken_chars": non_ws_len,
                 "spoken_words": word_count,
                 "has_followup": has_followup,
+                "followup_has_spoken_answer": followup_has_spoken_answer,
             }
         )
     return questions
@@ -260,6 +330,11 @@ def main() -> int:
         action="store_true",
         help="Check that a fact-boundary / confirmation section is included for resume/project inputs",
     )
+    parser.add_argument(
+        "--require-followups",
+        action="store_true",
+        help="Verify that optional high-probability follow-up questions (延伸追问) have been added",
+    )
     parser.add_argument("--json", action="store_true", help="Print validation result as JSON")
     args = parser.parse_args()
 
@@ -342,6 +417,39 @@ def main() -> int:
             f"only {question_count} numbered technical question(s); need at least {args.min_questions}"
         )
 
+    missing_explanation = [q["title"] for q in questions if not q["has_explanation"]]
+    if missing_explanation:
+        preview = "; ".join(str(title) for title in missing_explanation[:5])
+        errors.append(
+            f"{len(missing_explanation)} question(s) lack a 题目讲解 explanation: {preview}"
+        )
+
+    wrong_order = [
+        q["title"]
+        for q in questions
+        if q["has_explanation"] and q["has_spoken_answer"] and not q["explanation_before_answer"]
+    ]
+    if wrong_order:
+        preview = "; ".join(str(title) for title in wrong_order[:5])
+        errors.append(
+            f"{len(wrong_order)} question(s) place 题目讲解 after the spoken answer instead of before it: {preview}"
+        )
+
+    long_explanation = [
+        q["title"]
+        for q in questions
+        if q["has_explanation"]
+        and (
+            (q["explanation_is_cjk"] and int(q["explanation_chars"]) > 260)
+            or (not q["explanation_is_cjk"] and int(q["explanation_words"]) > 160)
+        )
+    ]
+    if long_explanation:
+        preview = "; ".join(str(title) for title in long_explanation[:5])
+        warnings.append(
+            f"{len(long_explanation)} 题目讲解 section(s) look overly long (keep concise, ~60-140 chars): {preview}"
+        )
+
     missing_spoken = [q["title"] for q in questions if not q["has_spoken_answer"]]
     if missing_spoken:
         preview = "; ".join(str(title) for title in missing_spoken[:5])
@@ -361,8 +469,20 @@ def main() -> int:
         )
 
     p0_questions = [q for q in questions if q["is_p0"]]
-    if p0_questions and not any(q["has_followup"] for q in p0_questions):
-        warnings.append("P0 questions do not include any follow-up questions (延伸追问)")
+    followup_questions = [q for q in questions if q["has_followup"]]
+    if args.require_followups and questions and not followup_questions:
+        warnings.append(
+            "follow-up flag set, but no high-probability questions include follow-ups (延伸追问)"
+        )
+
+    followups_missing_spoken = [
+        q["title"] for q in followup_questions if not q["followup_has_spoken_answer"]
+    ]
+    if followups_missing_spoken:
+        preview = "; ".join(str(title) for title in followups_missing_spoken[:5])
+        warnings.append(
+            f"{len(followups_missing_spoken)} follow-up section(s) lack a blockquoted spoken answer: {preview}"
+        )
 
     if args.has_project_material:
         has_fact_boundary = contains(
@@ -385,7 +505,9 @@ def main() -> int:
         "passed": not errors,
         "question_count": question_count,
         "p0_question_count": len(p0_questions),
+        "explanation_count": sum(1 for q in questions if q["has_explanation"]),
         "spoken_answer_count": sum(1 for q in questions if q["has_spoken_answer"]),
+        "followup_question_count": len(followup_questions),
         "topic_count": topic_count,
         "topic_covered": topic_covered,
         "errors": errors,
@@ -401,7 +523,11 @@ def main() -> int:
         for item in warnings:
             print(f"WARNING: {item}")
         print(
-            f"Questions: {question_count} (spoken answers: {result['spoken_answer_count']}, P0: {len(p0_questions)})"
+            f"Questions: {question_count} "
+            f"(explanations: {result['explanation_count']}, "
+            f"spoken answers: {result['spoken_answer_count']}, "
+            f"P0: {len(p0_questions)}, "
+            f"with follow-ups: {result['followup_question_count']})"
         )
         if args.topics:
             print(f"Topics/Projects: {topic_covered}/{topic_count} covered")
